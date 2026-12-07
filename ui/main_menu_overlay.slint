@@ -1,0 +1,292 @@
+export component MenuOptionItem inherits Rectangle {
+    in property <string> label;
+    callback clicked();
+
+    height: 40px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: touch.has-hover ? #b86214 : #383838;
+    background: touch.pressed ? #b86214 : (touch.has-hover ? #8f4a09 : #2e2e2e);
+    animate background { duration: 100ms; }
+    animate border-color { duration: 100ms; }
+
+    Text {
+        x: 12px;
+        width: parent.width - 24px;
+        height: parent.height;
+        text: root.label;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component ActionTile inherits Rectangle {
+    in property <string> label;
+    callback clicked();
+
+    min-width: 0px;
+    preferred-width: 0px;
+    horizontal-stretch: 1;
+    height: 76px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: touch.has-hover ? #8f4500 : transparent;
+    background: touch.pressed ? #8f4500 : (touch.has-hover ? #8f4500 : transparent);
+    animate background { duration: 100ms; }
+    animate border-color { duration: 100ms; }
+
+    Text {
+        text: root.label;
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 600;
+        wrap: word-wrap;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        width: parent.width - 16px;
+    }
+
+    touch := TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+export component CategoryItem inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected: false;
+    callback clicked();
+
+    height: 36px;
+    border-radius: 6px;
+    background: root.selected ? #8f4500 : (touch.has-hover ? #2c2c2c : transparent);
+    animate background { duration: 100ms; }
+
+    Text {
+        x: 10px;
+        width: parent.width - 20px;
+        height: parent.height;
+        text: root.label;
+        color: root.selected ? #ffffff : #c0caf5;
+        font-size: 18px;
+        font-weight: root.selected ? 700 : 500;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component SystemMenu inherits Rectangle {
+    in-out property <bool> open: false;
+    property <int> active-category: 0;
+
+    in property <length> target-width: 640px;
+    in property <length> target-height: 480px;
+
+    callback open-settings();
+    callback restart-computer();
+    callback shutdown-computer();
+    callback quit-mbir();
+    callback open-about();
+    callback open-changelog();
+
+    visible: root.height > 1px;
+    clip: true;
+
+    width: root.target-width;
+    height: root.open ? root.target-height : 0px;
+    opacity: root.open ? 1.0 : 0.0;
+
+    animate height { duration: 160ms; easing: ease-out; }
+    animate opacity { duration: 140ms; easing: ease-out; }
+
+    background: #1e1e1e99;
+    backdrop-blur: 16px;
+    border-radius: 10px;
+    border-width: 2px;
+    border-color: #8f4500;
+
+    
+    TouchArea {
+        width: root.target-width;
+        height: root.target-height;
+    }
+
+    VerticalLayout {
+        x: 0;
+        y: 0;
+        width: root.target-width;
+        height: root.target-height;
+        padding: 16px;
+        spacing: 12px;
+        HorizontalLayout {
+            vertical-stretch: 1;
+            spacing: 12px;
+            Rectangle {
+                min-width: 0px;
+                preferred-width: 0px;
+                horizontal-stretch: 1;
+                background: #161616;
+                border-radius: 8px;
+                border-width: 1px;
+                border-color: #8f4500;
+                VerticalLayout {
+                    padding: 8px;
+                    spacing: 4px;
+                    alignment: start;
+                    CategoryItem {
+                        label: "Office Apps";
+                        selected: root.active-category == 0;
+                        clicked => { root.active-category = 0; }
+                    }
+                    CategoryItem {
+                        label: "Web Apps";
+                        selected: root.active-category == 1;
+                        clicked => { root.active-category = 1; }
+                    }
+                    CategoryItem {
+                        label: "Settings";
+                        selected: root.active-category == 2;
+                        clicked => { root.active-category = 2; }
+                    }
+                    CategoryItem {
+                        label: "About";
+                        selected: root.active-category == 3;
+                        clicked => { root.active-category = 3; }
+                    }
+                    CategoryItem {
+                        label: "Changelog";
+                        selected: root.active-category == 4;
+                        clicked => { root.active-category = 4; }
+                    }
+                }
+            }
+            Rectangle {
+                min-width: 0px;
+                preferred-width: 0px;
+                horizontal-stretch: 2;
+                background: #242424;
+                border-radius: 8px;
+                border-width: 2px;
+                border-color: #8f4500;
+                if root.active-category == 0 : VerticalLayout {
+                    padding: 14px;
+                    spacing: 8px;
+                    alignment: start;
+                    Text {
+                        text: "Office Apps";
+                        color: #ffffff;
+                        font-size: 18px;
+                        font-weight: 700;
+                    }
+                    // add office apps here
+                }
+                if root.active-category == 1 : VerticalLayout {
+                    padding: 14px;
+                    spacing: 8px;
+                    alignment: start;
+                    Text {
+                        text: "Web Apps";
+                        color: #ffffff;
+                        font-size: 18px;
+                        font-weight: 700;
+                    }
+                    // Add Web app buttons/items here
+                }
+                if root.active-category == 2 : VerticalLayout {
+                    padding: 14px;
+                    spacing: 8px;
+                    alignment: start;
+                    Text {
+                        text: "Settings";
+                        color: #ffffff;
+                        font-size: 18px;
+                        font-weight: 700;
+                    }
+                    MenuOptionItem {
+                        label: "System Settings";
+                        clicked => {
+                            root.open = false;
+                            root.open-settings();
+                        }
+                    }
+                    // Add Settings controls/buttons here
+                }
+                if root.active-category == 3 : VerticalLayout {
+                    padding: 14px;
+                    spacing: 8px;
+                    alignment: start;
+                    Text {
+                        text: "About Mbir";
+                        color: #ffffff;
+                        font-size: 18px;
+                        font-weight: 700;
+                    }
+                    MenuOptionItem {
+                        label: "About Mbir";
+                        clicked => {
+                            root.open = false;
+                            root.open-about();
+                        }
+                    }
+                    // Add About info here
+                }
+                if root.active-category == 4 : VerticalLayout {
+                    padding: 14px;
+                    spacing: 8px;
+                    alignment: start;
+                    Text {
+                        text: "Changelog";
+                        color: #ffffff;
+                        font-size: 18px;
+                        font-weight: 700;
+                    }
+                    MenuOptionItem {
+                        label: "Changelog";
+                        clicked => {
+                            root.open = false;
+                            root.open-changelog();
+                        }
+                    }
+                    // Add Changelog entries here
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: 12px;
+            ActionTile {
+                label: "Restart Computer";
+                clicked => {
+                    root.open = false;
+                    root.restart-computer();
+                }
+            }
+            ActionTile {
+                label: "Shutdown Computer";
+                clicked => {
+                    root.open = false;
+                    root.shutdown-computer();
+                }
+            }
+            ActionTile {
+                label: "Quit Mbir";
+                clicked => {
+                    root.open = false;
+                    root.quit-mbir();
+                }
+            }
+        }
+    }
+}

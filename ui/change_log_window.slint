@@ -1,0 +1,105 @@
+import { ScrollView } from "std-widgets.slint";
+import { MbirWindow } from "mbir_master_window.slint";
+
+export component ChangelogWindow inherits MbirWindow {
+    title: "Changelog";
+    target-width: 720px;
+    target-height: 640px;
+
+    // Because MbirWindow's title bar is 36px tall, subtracting 36px from parent.height
+    // keeps the bottom 20px padding aligned with the left and right sides.
+    VerticalLayout {
+        width: parent.width;
+        height: parent.height - 36px;
+        padding: 20px;
+        spacing: 12px;
+
+        // Optional header bar above the changelog text
+        HorizontalLayout {
+            alignment: space-between;
+
+            Text {
+                text: "Mbir Development Log";
+                color: #ffffff;
+                font-size: 18px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+
+            Text {
+                text: "Current: v0.1.0";
+                color: #b86214;
+                font-size: 13px;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+        }
+
+        // Recessed container framing the scrollable changelog
+        Rectangle {
+            vertical-stretch: 1;
+            background: #141414cc;
+            border-radius: 6px;
+            border-width: 1px;
+            border-color: #3a3a3a;
+            clip: true;
+
+            ScrollView {
+                width: parent.width;
+                height: parent.height;
+                viewport-width: self.width;
+                viewport-height: log-layout.preferred-height;
+
+                log-layout := VerticalLayout {
+                    width: parent.width;
+                    padding: 16px;
+                    spacing: 16px;
+
+                    // Add new entries at the top by copying a block like this:
+                    VerticalLayout {
+                        spacing: 6px;
+
+                        Text {
+                            text: "v0.1.0 — December 5, 2026";
+                            color: #e07a16;
+                            font-size: 15px;
+                            font-weight: 700;
+                        }
+
+                        Text {
+                            text: "• Built MbirWindow master class with open, close, minimize, and drag animations\n• Added About Mbir window with version info and scrollable credits\n• Created Changelog window to track ongoing desktop environment updates";
+                            color: #e0e0e0;
+                            font-size: 13px;
+                            wrap: word-wrap;
+                        }
+                    }
+
+                    // Divider between entries
+                    Rectangle {
+                        height: 1px;
+                        background: #2e2e2e;
+                    }
+
+                    // Older entry example
+                    VerticalLayout {
+                        spacing: 6px;
+
+                        Text {
+                            text: "v0.0.1 — December 3, 2026";
+                            color: #e07a16;
+                            font-size: 15px;
+                            font-weight: 700;
+                        }
+
+                        Text {
+                            text: "• Implemented top MenuBar and modular System dropdown menu\n• Configured full-screen backdrop click-to-close behavior";
+                            color: #e0e0e0;
+                            font-size: 13px;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

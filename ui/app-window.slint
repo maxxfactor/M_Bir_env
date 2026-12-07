@@ -1,0 +1,121 @@
+import { SystemMenu } from "main_menu_overlay.slint";
+import { MenuBar } from "menu_bar.slint";
+import { SettingsWindow } from "settings_window.slint";
+import { Dock } from "app_dock.slint";
+import { AboutWindow } from "about_window.slint";
+import { ChangelogWindow } from "change_log_window.slint";
+import "./fonts/Inter.ttf";
+
+export component AppWindow inherits Window {
+    in property <string> clock-text;
+    in-out property <bool> use-24h-clock: false;
+    in-out property <bool> dock-sensor-hovered: false;
+    property <bool> menu-open: false;
+    property <bool> settings-open: false;
+    property <bool> settings-minimized: false;
+    property <bool> about-open: false;
+    property <bool> about-minimized: false;
+    property <bool> changelog-open: false;
+    property <bool> changelog-minimized: false;
+    property <bool> window-overlaps-dock: (root.settings-open && !root.settings-minimized && (settings-win.maximized || (settings-win.restored-y + settings-win.target-height) > (root.height - 84px))) || (root.about-open && !root.about-minimized && (about-win.maximized || (about-win.restored-y + about-win.target-height) > (root.height - 84px))) || (root.changelog-open && !root.changelog-minimized && (changelog-win.maximized || (changelog-win.restored-y + changelog-win.target-height) > (root.height - 84px)));
+    property <bool> dock-hidden: root.window-overlaps-dock && !root.dock-sensor-hovered;    
+
+    callback quit-mbir();
+    callback shutdown-computer();
+    callback restart-computer();
+
+    no-frame: true;
+    default-font-family: "Inter";
+
+    Image {
+        source: @image-url("images/bg-2560x1440.jpg");
+        width: 100%;
+        height: 100%;
+        image-fit: cover;
+    }
+    settings-win := SettingsWindow {
+        open <=> root.settings-open;
+        minimized <=> root.settings-minimized;
+        use-24h-clock <=> root.use-24h-clock;
+        screen-width: root.width;
+        screen-height: root.height;
+    }
+    about-win := AboutWindow {
+        open <=> root.about-open;
+        minimized <=> root.about-minimized;
+        screen-width: root.width;
+        screen-height: root.height;
+    }
+    changelog-win := ChangelogWindow {
+        open <=> root.changelog-open;
+        minimized <=> root.changelog-minimized;
+        screen-width: root.width;
+        screen-height: root.height;
+    }
+    MenuBar {
+        clock-text: root.clock-text;
+        menu-open <=> root.menu-open;
+    }
+    if root.menu-open : TouchArea {
+        width: 100%;
+        height: 100%;
+        clicked => {
+            root.menu-open = false;
+        }
+    }
+    SystemMenu {
+        open <=> root.menu-open;
+        x: 6px;
+        y: 44px; 
+        target-width: root.width / 4;
+        target-height: root.height / 3;
+        open-settings => {
+            root.settings-open = true;
+            root.settings-minimized = false;
+        }
+        quit-mbir => {
+            root.quit-mbir();
+        }
+        shutdown-computer => {
+            root.shutdown-computer();
+        }
+        restart-computer => {
+            root.restart-computer();
+        }
+        open-about => {
+            root.about-open = true;
+            root.about-minimized = false;
+        }
+        open-changelog => {
+            root.changelog-minimized = false;
+            root.changelog-open = true;
+        }
+    }
+    Dock {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        hidden: root.dock-hidden;
+        settings-open: root.settings-open;
+        about-open: root.about-open;
+
+        dock-hovered-changed(hovered) => {
+            root.dock-sensor-hovered = hovered;
+        }
+        open-settings => {
+            root.settings-open = true;
+            root.settings-minimized = false;
+        }
+        toggle-settings => {
+            root.settings-minimized = !root.settings-minimized;
+        }
+        open-about => {
+            root.about-open = true;
+            root.about-minimized = false;
+        }
+        toggle-about => {
+            root.about-minimized = !root.about-minimized;
+        }
+    }
+}

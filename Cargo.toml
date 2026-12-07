@@ -1,0 +1,18 @@
+[package]
+name = "slint-rust-template"
+version = "0.1.0"
+edition = "2024"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+chrono = "0.4.45"
+slint = "1.19.0"
+windows = { version = "0.58", features = ["Win32_UI_WindowsAndMessaging"] }
+
+[build-dependencies]
+slint-build = "1.19.0"
+
+[profile.release]
+codegen-units = 1
+lto = true

@@ -1,0 +1,52 @@
+
+export component MenuBar inherits Rectangle {
+    in property <string> clock-text: "12:00 PM";
+    in-out property <bool> menu-open: false;
+
+    x: 0;
+    y: 0;
+    width: 100%;
+    height: 38px;
+    background: #1e1e1e99;
+    backdrop-blur: 16px;
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        alignment: end;
+        Text{
+            text: root.clock-text;
+            color: #ffffff;
+            font-size: 19px;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
+    }
+    Rectangle {
+        y: root.height - 1px;
+        width: 100%;
+        height: 2px;
+        background: #8f4500;
+    }
+    menu-btn := Rectangle {
+        x: 6px;
+        y: (parent.height - self.height) / 2;
+        width: btn-label.preferred-width + 24px;
+        height: btn-label.preferred-height + 8px;
+        border-radius: 4px;
+        background: btn-touch.pressed ? #8f4500 : (btn-touch.has-hover) ? #8f4500 : transparent;
+        animate background { duration: 100ms; }
+        btn-label := Text{
+            text: "System";
+            color: #c0caf5;
+            font-weight: 600;
+            font-size: 18px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        btn-touch := TouchArea {
+            clicked => {
+                root.menu-open = !root.menu-open;
+            }
+        }
+    }
+ }

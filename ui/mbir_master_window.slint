@@ -1,0 +1,220 @@
+export component MbirWindow inherits Rectangle {
+    in property <string> title: "Window";
+    in-out property <bool> open: false;
+    in-out property <bool> minimized: false;
+    in-out property <bool> maximized: false;
+    in property <length> screen-width: 3440px;
+    in property <length> screen-height: 1440px;
+    in property <length> target-width: 560px;
+    in property <length> target-height: 400px;
+    in-out property <length> restored-x: (root.screen-width - root.target-width) / 2;
+    in-out property <length> restored-y: (root.screen-height - root.target-height) / 2;
+    property <bool> collapsed: !root.open || root.minimized;
+    property <length> top-bar-h: 38px;
+    property <length> active-x: root.maximized ? 0px : root.restored-x;
+    property <length> active-y: root.maximized ? root.top-bar-h : root.restored-y;
+    property <length> active-width: root.maximized ? root.screen-width : root.target-width;
+    property <length> active-height: root.maximized ? (root.screen-height - root.top-bar-h) : root.target-height;
+
+    animate x { duration: drag-area.pressed ? 0ms : 220ms; easing: ease-in-out; }
+    animate y { duration: drag-area.pressed ? 0ms : 220ms; easing: ease-in-out; }
+    animate width { duration: 220ms; easing: ease-in-out; }
+    animate height { duration: 220ms; easing: ease-in-out; }
+    animate opacity { duration: 180ms; easing: ease-in-out; }
+
+    x: root.collapsed ? (root.screen-width / 2) : root.active-x;
+    y: root.collapsed ? (root.screen-height - 44px) : root.active-y;
+    width: root.collapsed ? 0px : root.active-width;
+    height: root.collapsed ? 0px : root.active-height;
+    opacity: root.collapsed ? 0.0 : 1.0;
+    
+
+    callback close-requested();
+
+    visible: root.width > 1px;
+    background: #1e1e1e99;
+    backdrop-blur: 16px;
+    border-radius: root.maximized ? 0px : 10px;
+    border-width: root.maximized ? 0px : 2px;
+    border-color: #8f4a09;
+    clip: true;
+
+    Rectangle {
+        x: 0;
+        y: 0;
+        width: root.active-width;
+        height: root.active-height;
+    // Absorb clicks inside the window so they don't hit the desktop behind it
+    TouchArea {}
+
+    VerticalLayout {
+        width: parent.width;
+        height: parent.height;
+        // Title bar
+        Rectangle {
+            height: 36px;
+            background: #242424;
+
+            // Drag handle across the title bar
+            drag-area := TouchArea {
+                double-clicked => {
+                        if (!root.minimized) {
+                            root.maximized = !root.maximized;
+                        }
+                    }
+                moved => {
+                    if (self.pressed && !root.minimized && !root.maximized) {
+                            root.restored-x = clamp(root.restored-x + (self.mouse-x - self.pressed-x), 0px, root.screen-width - root.target-width);
+                            root.restored-y = clamp(root.restored-y + (self.mouse-y - self.pressed-y), root.top-bar-h, root.screen-height - root.target-height);
+                        }
+                }
+            }
+
+            Text {
+                x: 14px;
+                height: parent.height;
+                text: root.title;
+                color: #ffffff;
+                font-size: 15px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+            min-btn := Rectangle {
+                x: parent.width - 92px;
+                y: (parent.height - self.height) / 2;
+                width: 26px;
+                height: 26px;
+                border-radius: 5px;
+                background: min-touch.pressed ? #b86214 : (min-touch.has-hover ? #8f4a09 : transparent);
+                animate background { duration: 100ms; }
+
+                // Crisp horizontal bar line
+                Rectangle {
+                    width: 10px;
+                    height: 2px;
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2 + 2px;
+                    background: #ffffff;
+                }
+
+                min-touch := TouchArea {
+                    clicked => {
+                        root.minimized = true;
+                    }
+                }
+            }
+            max-btn := Rectangle {
+                    x: parent.width - 62px;
+                    y: (parent.height - self.height) / 2;
+                    width: 26px;
+                    height: 26px;
+                    border-radius: 5px;
+                    background: max-touch.pressed ? #b86214 : (max-touch.has-hover ? #8f4a09 : transparent);
+                    animate background { duration: 100ms; }
+
+                    // Single square when windowed; overlapping restore boxes when maximized
+                    if !root.maximized : Rectangle {
+                        width: 10px;
+                        height: 10px;
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        border-width: 1.75px;
+                        border-color: #ffffff;
+                        background: transparent;
+                    }
+                    if root.maximized : Rectangle {
+                        width: 11px;
+                        height: 11px;
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+
+                        // Back offset square
+                        Rectangle {
+                            width: 8px;
+                            height: 8px;
+                            x: 3px;
+                            y: 0px;
+                            border-width: 1.5px;
+                            border-color: #ffffff;
+                            background: transparent;
+                        }
+                        // Front square
+                        Rectangle {
+                            width: 8px;
+                            height: 8px;
+                            x: 0px;
+                            y: 3px;
+                            border-width: 1.5px;
+                            border-color: #ffffff;
+                            background: #242424;
+                        }
+                    }
+
+                    max-touch := TouchArea {
+                        clicked => {
+                            root.maximized = !root.maximized;
+                        }
+                    }
+                }
+
+            // Close button ("X")
+            close-btn := Rectangle {
+                x: parent.width - 32px;
+                y: (parent.height - self.height) / 2;
+                width: 26px;
+                height: 26px;
+                border-radius: 5px;
+                background: close-touch.pressed ? #b86214 : (close-touch.has-hover ? #8f4a09 : transparent);
+                animate background { duration: 100ms; }
+
+                Text {
+                    text: "X";
+                    color: #ffffff;
+                    font-size: 14px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                Path {
+                    width: 10px;
+                    height: 10px;
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    stroke: #ffffff;
+                    stroke-width: 1.75px;
+                    viewbox-x: 0;
+                    viewbox-y: 0;
+                    viewbox-width: 10;
+                    viewbox-height: 10;
+
+                    MoveTo { x: 0; y: 0; }
+                    LineTo { x: 10; y: 10; }
+                    MoveTo { x: 10; y: 0; }
+                    LineTo { x: 0; y: 10; }
+                }
+
+                close-touch := TouchArea {
+                    clicked => {
+                        root.minimized = false;
+                        root.open = false;
+                        root.close-requested();
+                    }
+                }
+            }
+
+            // Accent divider line matching your MenuBar
+            Rectangle {
+                y: parent.height - 1px;
+                width: 100%;
+                height: 2px;
+                background: #8f4a09;
+            }
+        }
+
+        // Content area where each child window injects its own UI
+        Rectangle {
+            vertical-stretch: 1;
+            @children 
+        }
+    }
+    }
+}

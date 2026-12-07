@@ -1,0 +1,179 @@
+export component DockIcon inherits Rectangle {
+    in property <string> label;
+    in property <string> badge;
+    in property <bool> show-indicator: false;
+    callback hover-changed(bool);
+    callback clicked();
+
+    width: 48px;
+    height: 54px;
+    background: transparent;
+
+    property <length> scale-extra-w: touch.has-hover ? 10px : 0px;
+    property <length> scale-extra-h: touch.has-hover ? 10px : 0px;
+    property <length> lift-y: touch.has-hover ? 10px : 0px;
+
+    animate scale-extra-w { duration: 140ms; easing: ease-out-quad; }
+    animate scale-extra-h { duration: 140ms; easing: ease-out-quad; }
+    animate lift-y { duration: 140ms; easing: ease-out-quad; }
+
+    // Icon badge (or swap for an Image element when you add PNG/SVG icons)
+    card := Rectangle {
+        width: parent.width + root.scale-extra-w;
+        height: parent.height + root.scale-extra-h;
+        x: (parent.width - self.width) / 2;
+        y: parent.height - self.height - root.lift-y;
+
+        border-radius: touch.has-hover ? 12px : 10px;
+        background: touch.pressed ? #b86214 : (touch.has-hover ? #8f4a09 : #2a2a2a);
+        border-width: 2px;
+        border-color: touch.has-hover ? #b86214 : #3d3d3d;
+        
+        animate border-radius { duration: 140ms; easing: ease-out-quad; }
+        animate background { duration: 100ms; }
+        animate border-color { duration: 100ms; }
+    Text {
+        y: touch.has-hover ? 8px : 6px;
+        width: parent.width;
+        height: 30px;
+        text: root.badge;
+        color: #ffffff;
+        font-size: touch.has-hover ? 17px : 15px;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+
+        animate y { duration: 140ms; easing: ease-out-quad; }
+        animate font-size { duration: 140ms; easing: ease-out-quad; }
+    }
+
+    // Running indicator dot (visible only on the right-side open apps section)
+    if root.show-indicator : Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: parent.height - 8px;
+        width: 5px;
+        height: 5px;
+        border-radius: 2.5px;
+        background: #ff9e44;
+    }
+}
+    touch := TouchArea {
+        x: 0px;
+        y: -root.lift-y;
+        width: parent.width;
+        height: parent.height + root.lift-y;
+
+        clicked => {
+            root.clicked();
+        }
+        changed has-hover => {
+            root.hover-changed(self.has-hover);
+        }
+    }
+}
+
+export component Dock inherits Rectangle {
+    in property <bool> settings-open: false;
+    in property <bool> about-open: false;
+    in property <bool> hidden: false;
+
+    callback dock-hovered-changed(bool);
+    callback open-settings();
+    callback toggle-settings();
+    callback open-about();
+    callback toggle-about();
+
+    // True whenever the cursor touches the bottom 8px edge, the dock pill, OR any icon
+    property <int> icon-hover-count: 0;
+    property <bool> is-dock-hovered: edge-sensor.has-hover || dock-container.has-hover || root.icon-hover-count > 0;
+
+    changed is-dock-hovered => {
+        root.dock-hovered-changed(self.is-dock-hovered);
+    }
+
+    // 1. Bottom-edge wake strip (always sits at the very bottom 8px of the screen)
+    edge-sensor := TouchArea {
+        x: 0px;
+        y: parent.height - 8px;
+        width: parent.width;
+        height: 8px;
+    }
+
+    // 2. Sliding container that holds the dock pill
+    dock-container := TouchArea {
+        width: dock-pill.width;
+        height: dock-pill.height + 16px;
+        x: (parent.width - self.width) / 2;
+
+        // Slide off-screen when hidden; rise above any window when woken up
+        y: root.hidden ? (parent.height + 10px) : (parent.height - self.height);
+
+        animate y {
+            duration: 220ms;
+            easing: ease-out-quart;
+        }
+
+        dock-pill := Rectangle {
+            width: dock-layout.preferred-width + 20px;
+            height: 68px;
+            x: 0px;
+            y: 6px;
+
+            background: #1e1e1eE6;
+            border-radius: 16px;
+            border-width: 2px;
+            border-color: #8f4a09;
+
+            dock-layout := HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 10px;
+                alignment: center;
+
+                // LEFT SIDE: Pinned Apps
+                DockIcon {
+                    y: (parent.height - self.height) / 2;
+                    label: "Settings";
+                    badge: "SET";
+                    show-indicator: false;
+                    hover-changed(h) => { root.icon-hover-count += h ? 1 : -1; }
+                    clicked => { root.open-settings(); }
+                }
+                DockIcon {
+                    y: (parent.height - self.height) / 2;
+                    label: "About";
+                    badge: "ABT";
+                    show-indicator: false;
+                    hover-changed(h) => { root.icon-hover-count += h ? 1 : -1; }
+                    clicked => { root.open-about(); }
+                }
+
+                // VERTICAL DIVIDER
+                if root.settings-open || root.about-open : Rectangle {
+                    y: (parent.height - self.height) / 2;
+                    width: 2px;
+                    height: 40px;
+                    background: #8f4a09;
+                }
+
+                // RIGHT SIDE: Running Apps
+                if root.settings-open : DockIcon {
+                    y: (parent.height - self.height) / 2;
+                    label: "Settings";
+                    badge: "SET";
+                    show-indicator: true;
+                    hover-changed(h) => { root.icon-hover-count += h ? 1 : -1; }
+                    clicked => { root.toggle-settings(); }
+                }
+                if root.about-open : DockIcon {
+                    y: (parent.height - self.height) / 2;
+                    label: "About";
+                    badge: "ABT";
+                    show-indicator: true;
+                    hover-changed(h) => { root.icon-hover-count += h ? 1 : -1; }
+                    clicked => { root.toggle-about(); }
+                }
+            }
+        }
+    }
+}

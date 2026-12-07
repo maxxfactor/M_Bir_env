@@ -1,0 +1,52 @@
+import { Switch } from "std-widgets.slint";
+import { MbirWindow } from "mbir_master_window.slint";
+
+export component SettingsWindow inherits MbirWindow {
+    // Expose settings properties so AppWindow and main.rs can bind to them
+    in-out property <bool> use-24h-clock: false;
+
+    title: "System Settings";
+    target-width: 560px;
+    target-height: 400px;
+
+    VerticalLayout {
+        width: parent.width;
+        height: parent.height;
+        padding: 20px;
+        spacing: 16px;
+        alignment: start;
+
+        Text {
+            text: "Date & Time";
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        // Setting row card
+        Rectangle {
+            height: 48px;
+            background: #242424;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: #333333;
+
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+                alignment: space-between;
+
+                Text {
+                    text: "Use 24-hour clock format";
+                    color: #c0caf5;
+                    font-size: 14px;
+                    vertical-alignment: center;
+                }
+
+                Switch {
+                    checked <=> root.use-24h-clock;
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,127 @@
+import { ScrollView } from "std-widgets.slint";
+import { MbirWindow } from "mbir_master_window.slint";
+
+export component AboutWindow inherits MbirWindow {
+    in property <string> version-text: "Version 0.1.1";
+    in property <string> build-date: "Built December 5, 2026";
+
+    title: "About Mbir";
+    target-width: 540px;
+    target-height: 520px;
+
+    VerticalLayout {
+        width: parent.width;
+        height: parent.height - 36px;
+        padding-top: 28px;
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-bottom: 20px;
+        spacing: 14px;
+
+        // Centered circular logo frame
+        HorizontalLayout {
+            alignment: center;
+
+            Rectangle {
+                width: 112px;
+                height: 112px;
+                border-radius: 56px;
+                border-width: 2px;
+                border-color: #8f4500;
+                background: #161616;
+                clip: true;
+
+                // Uncomment and point to your logo file when ready:
+                // Image {
+                //     source: @image-url("images/logo.png");
+                //     width: 100%;
+                //     height: 100%;
+                //     image-fit: cover;
+                // }
+
+                // Placeholder text until you drop in your logo image
+                Text {
+                    text: "MBIR";
+                    color: #ffffff;
+                    font-size: 22px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        // Title, version number, and build date centered underneath
+        VerticalLayout {
+            spacing: 4px;
+
+            Text {
+                text: "Mbir Desktop Environment";
+                color: #ffffff;
+                font-size: 20px;
+                font-weight: 700;
+                horizontal-alignment: center;
+            }
+
+            Text {
+                text: root.version-text + "  •  " + root.build-date;
+                color: #c0caf5;
+                font-size: 14px;
+                font-weight: 500;
+                horizontal-alignment: center;
+            }
+        }
+
+        // Scrollable FOSS, GPLv3, and Slint / Rust acknowledgments box
+        Rectangle {
+            vertical-stretch: 1;
+            background: #242424;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: #8f4500;
+
+            ScrollView {
+                width: parent.width;
+                height: parent.height;
+                viewport-width: self.width - 16px;
+
+                VerticalLayout {
+                    width: parent.width;
+                    padding: 14px;
+                    spacing: 10px;
+                    alignment: start;
+
+                    Text {
+                        text: "Free & Open Source Software (GPLv3)";
+                        color: #ffffff;
+                        font-size: 14px;
+                        font-weight: 700;
+                        wrap: word-wrap;
+                    }
+
+                    Text {
+                        text: "Mbir is Free and Open Source Software (FOSS) released under the GNU General Public License v3.0 (GPLv3). You are free to use, study, share, and modify this software under the terms of the GPLv3 license. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.";
+                        color: #c0caf5;
+                        font-size: 13px;
+                        wrap: word-wrap;
+                    }
+
+                    Text {
+                        text: "Acknowledgments";
+                        color: #ffffff;
+                        font-size: 14px;
+                        font-weight: 700;
+                        wrap: word-wrap;
+                    }
+
+                    Text {
+                        text: "• Slint UI Toolkit — Built with Slint (https://slint.dev), a declarative GUI toolkit for Rust.\n• Rust Programming Language — Powered by Rust (https://rust-lang.org) and its open-source ecosystem.";
+                        color: #c0caf5;
+                        font-size: 13px;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+        }
+    }
+}
