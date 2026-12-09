@@ -7,7 +7,7 @@ export component AboutWindow inherits MbirWindow {
 
     title: "About Mbir";
     target-width: 540px;
-    target-height: 520px;
+    target-height: 580px;
 
     VerticalLayout {
         width: parent.width;
@@ -83,7 +83,7 @@ export component AboutWindow inherits MbirWindow {
             ScrollView {
                 width: parent.width;
                 height: parent.height;
-                viewport-width: self.width - 16px;
+                content-width: self.width - 16px;
 
                 VerticalLayout {
                     width: parent.width;
@@ -115,7 +115,7 @@ export component AboutWindow inherits MbirWindow {
                     }
 
                     Text {
-                        text: "• Slint UI Toolkit — Built with Slint (https://slint.dev), a declarative GUI toolkit for Rust.\n• Rust Programming Language — Powered by Rust (https://rust-lang.org) and its open-source ecosystem.";
+                        text:  "• Slint UI Toolkit — Built with Slint (https://slint.dev), a declarative GUI toolkit for Rust.\n• Rust Programming Language — Powered by Rust (https://rust-lang.org) and its open-source ecosystem.\n• Servo Web Engine — Embedded web rendering powered by Servo (https://servo.org), licensed under the Mozilla Public License 2.0 (MPL-2.0).";
                         color: #c0caf5;
                         font-size: 13px;
                         wrap: word-wrap;

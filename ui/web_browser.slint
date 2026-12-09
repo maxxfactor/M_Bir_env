@@ -1,0 +1,77 @@
+import {
+    VerticalBox,
+    HorizontalBox,
+    Button,
+    LineEdit,
+} from "std-widgets.slint";
+
+import { Webview } from "../src/webview/webview.slint";
+export { WebviewLogic } from "../src/webview/webview.slint";
+import { MbirWindow } from "mbir_master_window.slint";
+
+export component WebBrowserWindow inherits MbirWindow {
+    // Adjust width/height or swap `inherits Rectangle` with your custom window frame (e.g. MbirWindow)
+    target-width: 1100px;
+    target-height: 750px;
+    background: #1e1e1e;
+    border-radius: 8px;
+    clip: true;
+
+    VerticalBox {
+        width: 100%;
+        height: 100%;
+        padding: 4px;
+        spacing: 4px;
+
+        // Navigation Toolbar
+        HorizontalBox {
+            width: 100%;
+            height: 44px;
+            padding: 4px;
+            spacing: 6px;
+
+            Button {
+                text: "←";
+                width: 36px;
+                clicked => { webview.back(); }
+            }
+
+            Button {
+                text: "→";
+                width: 36px;
+                clicked => { webview.forward(); }
+            }
+
+            Button {
+                text: "↻";
+                width: 36px;
+                clicked => { webview.reload(); }
+            }
+
+            lineEdit := LineEdit {
+                text: webview.current_url;
+                horizontal-stretch: 1;
+                accepted(url) => { webview.loadUrl(lineEdit.text); }
+            }
+
+            Button {
+                text: "Go";
+                clicked => { webview.loadUrl(lineEdit.text); }
+            }
+        }
+
+        // Servo Web Viewport
+        Rectangle {
+            width: 100%;
+            vertical-stretch: 1;
+            clip: true;
+            webview := Webview {
+                width: 100%;
+                height: 100%;
+                changed current_url => {
+                    lineEdit.text = self.current_url;
+                }
+            }
+        }
+    }
+}

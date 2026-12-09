@@ -4,12 +4,19 @@ import { SettingsWindow } from "settings_window.slint";
 import { Dock } from "app_dock.slint";
 import { AboutWindow } from "about_window.slint";
 import { ChangelogWindow } from "change_log_window.slint";
+import { WebBrowserWindow, WebviewLogic } from "web_browser.slint";
+export { Palette } from "std-widgets.slint";
+export { WebviewLogic }
+
 import "./fonts/Inter.ttf";
 
 export component AppWindow inherits Window {
     in property <string> clock-text;
     in-out property <bool> use-24h-clock: false;
+    in property <string> date-text;
     in-out property <bool> dock-sensor-hovered: false;
+    in-out property <bool> web-browser-open: false;
+    in-out property <bool> web-browser-minimized: false;
     property <bool> menu-open: false;
     property <bool> settings-open: false;
     property <bool> settings-minimized: false;
@@ -17,15 +24,23 @@ export component AppWindow inherits Window {
     property <bool> about-minimized: false;
     property <bool> changelog-open: false;
     property <bool> changelog-minimized: false;
-    property <bool> window-overlaps-dock: (root.settings-open && !root.settings-minimized && (settings-win.maximized || (settings-win.restored-y + settings-win.target-height) > (root.height - 84px))) || (root.about-open && !root.about-minimized && (about-win.maximized || (about-win.restored-y + about-win.target-height) > (root.height - 84px))) || (root.changelog-open && !root.changelog-minimized && (changelog-win.maximized || (changelog-win.restored-y + changelog-win.target-height) > (root.height - 84px)));
+    property <bool> window-overlaps-dock: (root.settings-open && !root.settings-minimized && (settings-win.maximized || (settings-win.restored-y + settings-win.target-height) > (root.height - 84px))) || (root.about-open && !root.about-minimized && (about-win.maximized || (about-win.restored-y + about-win.target-height) > (root.height - 84px))) || (root.changelog-open && !root.changelog-minimized && (changelog-win.maximized || (changelog-win.restored-y + changelog-win.target-height) > (root.height - 84px))) || (root.web-browser-open && !root.web-browser-minimized && (web-browser-win.maximized || (web-browser-win.restored-y + web-browser-win.target-height) > (root.height - 84px)));
     property <bool> dock-hidden: root.window-overlaps-dock && !root.dock-sensor-hovered;    
 
     callback quit-mbir();
     callback shutdown-computer();
     callback restart-computer();
+    callback web-browser-visibility-changed(bool);
 
     no-frame: true;
     default-font-family: "Inter";
+
+    changed web-browser-open => {
+        root.web-browser-visibility-changed(self.web-browser-open && !self.web-browser-minimized);
+    }
+    changed web-browser-minimized => {
+        root.web-browser-visibility-changed(self.web-browser-open && !self.web-browser-minimized);
+    }
 
     Image {
         source: @image-url("images/bg-2560x1440.jpg");
@@ -52,8 +67,15 @@ export component AppWindow inherits Window {
         screen-width: root.width;
         screen-height: root.height;
     }
+    web-browser-win := WebBrowserWindow {
+        open <=> root.web-browser-open;
+        minimized <=> root.web-browser-minimized;
+        screen-width: root.width;
+        screen-height: root.height;
+    }
     MenuBar {
         clock-text: root.clock-text;
+        date-text: root.date-text;
         menu-open <=> root.menu-open;
     }
     if root.menu-open : TouchArea {
@@ -90,6 +112,10 @@ export component AppWindow inherits Window {
             root.changelog-minimized = false;
             root.changelog-open = true;
         }
+        open-web-browser => {
+            root.web-browser-minimized = false;
+            root.web-browser-open = true;
+        }
     }
     Dock {
         x: 0;
@@ -99,7 +125,8 @@ export component AppWindow inherits Window {
         hidden: root.dock-hidden;
         settings-open: root.settings-open;
         about-open: root.about-open;
-
+        changelog-open: root.changelog-open;
+        web-browser-open: root.web-browser-open;
         dock-hovered-changed(hovered) => {
             root.dock-sensor-hovered = hovered;
         }
@@ -116,6 +143,20 @@ export component AppWindow inherits Window {
         }
         toggle-about => {
             root.about-minimized = !root.about-minimized;
+        }
+        open-changelog => {
+            root.changelog-open = true;
+            root.changelog-minimized = false;
+        }
+        toggle-changelog => {
+            root.changelog-minimized = !root.changelog-minimized;
+        }
+        open-web-browser => {
+            root.web-browser-open = true;
+            root.web-browser-minimized = false;
+        }
+        toggle-web-browser => {
+            root.web-browser-minimized = !root.web-browser-minimized;
         }
     }
 }

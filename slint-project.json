@@ -1,4 +1,3 @@
 {
-    "edition": "1.19",
-    "main": "ui/app-window.slint"
+    "entry": "ui/app-window.slint"
 }

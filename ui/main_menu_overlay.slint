@@ -101,6 +101,7 @@ export component SystemMenu inherits Rectangle {
     callback quit-mbir();
     callback open-about();
     callback open-changelog();
+    callback open-web-browser();
 
     visible: root.height > 1px;
     clip: true;
@@ -113,7 +114,7 @@ export component SystemMenu inherits Rectangle {
     animate opacity { duration: 140ms; easing: ease-out; }
 
     background: #1e1e1e99;
-    backdrop-blur: 16px;
+    //backdrop-blur: 16px;
     border-radius: 10px;
     border-width: 2px;
     border-color: #8f4500;
@@ -202,6 +203,13 @@ export component SystemMenu inherits Rectangle {
                         color: #ffffff;
                         font-size: 18px;
                         font-weight: 700;
+                    }
+                    MenuOptionItem {
+                        label: "Web Browser";
+                        clicked => {
+                            root.open = false;
+                            root.open-web-browser();
+                        }
                     }
                     // Add Web app buttons/items here
                 }

@@ -27,7 +27,7 @@ export component ChangelogWindow inherits MbirWindow {
             }
 
             Text {
-                text: "Current: v0.1.0";
+                text: "Current: v0.1.1";
                 color: #b86214;
                 font-size: 13px;
                 font-weight: 600;
@@ -38,7 +38,7 @@ export component ChangelogWindow inherits MbirWindow {
         // Recessed container framing the scrollable changelog
         Rectangle {
             vertical-stretch: 1;
-            background: #141414cc;
+            background: #242424;
             border-radius: 6px;
             border-width: 1px;
             border-color: #3a3a3a;
@@ -47,8 +47,8 @@ export component ChangelogWindow inherits MbirWindow {
             ScrollView {
                 width: parent.width;
                 height: parent.height;
-                viewport-width: self.width;
-                viewport-height: log-layout.preferred-height;
+                content-width: self.width;
+                content-height: log-layout.preferred-height;
 
                 log-layout := VerticalLayout {
                     width: parent.width;
@@ -67,7 +67,7 @@ export component ChangelogWindow inherits MbirWindow {
                         }
 
                         Text {
-                            text: "• implimented maximize functions on windows, liked all dev files to git hub (https://github.com/maxxfactor/M_Bir_env), added macos style intelihide dock functions";
+                            text: "• implimented maximize functions on windows, linked all dev files to git hub (https://github.com/maxxfactor/M_Bir_env), added macos style intelihide dock functions/n added functional date on menubar, added icon to changelog, updated servo brownser to 0.8.0, downgraded slint to 1.16.1 for combatability";
                             color: #e0e0e0;
                             font-size: 13px;
                             wrap: word-wrap;
